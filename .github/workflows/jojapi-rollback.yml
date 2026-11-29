@@ -1,0 +1,40 @@
+name: jojapi rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "jojapi API slug (default: online-park)"
+        required: false
+        default: "online-park"
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install jojapi CLI
+        run: npm install -g @jojapi/cli
+
+      - name: Rollback to previous production
+        env:
+          JOJAPI_TOKEN: ${{ secrets.JOJAPI_TOKEN }}
+        run: |
+          echo "=== Rolling back ${{ github.event.inputs.slug }} ==="
+          jojapi rollback ${{ github.event.inputs.slug }}
+          echo "Rollback complete."
+
+      - name: Verify rollback
+        env:
+          JOJAPI_TOKEN: ${{ secrets.JOJAPI_TOKEN }}
+        run: |
+          echo "=== Verifying rollback ==="
+          jojapi deployments ${{ github.event.inputs.slug }}
+          echo "Verification complete."
