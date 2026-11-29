@@ -17,7 +17,7 @@
 ```
 ┌──────────────┐     ┌──────────────────────┐     ┌──────────────────┐     ┌──────────────────┐
 │ 1. Investigate │────│ 2. Fix + Test Locally  │────│ 3. PR + CI Green  │────│ 4. Test Site Verify │
-│  (done)        │     │  (in progress)         │     │  (pending)         │     │  (pending)         │
+│  (done)        │     │  (done)                │     │  (done)            │     │  (in progress)   │
 └──────────────┘     └──────────────────────┘     └──────────────────┘     └──────────────────┘
                                                                         │
                                                                         ▼
@@ -26,7 +26,7 @@
                                                                └──────────────────┘
 ```
 
-## Current State: Step 2/5 — Fix + Test Locally
+## Current State: Step 4/5 — Test Site Verify
 
 ### Evidence
 - SHA `8559d4b12d49e86be598920e8d40f623b32ac2be` 的 51 項相關測試通過，A→B→A 已可回版
@@ -41,9 +41,16 @@
   - ✔ 同一 release_id：第二執行者部署前檢查，已完成則只補記分
   - ✔ 不同 release_id：各自部署
   - ✔ release_id null：正常部署
-- Commit: `16a2438` → pushed to `main`
+- `online-park/deploy-with-dedup.mjs` — 部署去重 wrapper
+  - 取得鎖 → 檢查 release_id → 若已 active 只補記分 → 部署 → 釋鎖
+  - 使用 execFileSync 安全執行命令
+
+### Commits Pushed to main
+- `16a2438` — test-site-race-condition.mjs
+- `314b93d` — pstack-relay-state.md
+- `7ba7bfa` — deploy-with-dedup.mjs
 
 ### Next Step
-- [ ] 把去重邏輯寫入測試站部署入口
-- [ ] 測試站跑完整驗證
+- [ ] 在測試站跑完整驗證（需測試站部署入口接受 release_id）
 - [ ] 回報結果並接力下一步
+- [ ] jojo-jj 獨立判定寫回同單後合併
